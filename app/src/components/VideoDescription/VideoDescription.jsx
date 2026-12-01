@@ -41,7 +41,7 @@ function VideoDescription({video}) {
             <summary>
                 <span className={styles.videoViews}><b>Views : </b> {formatViews(video.views)} &#x1F441;</span>
                 <span className={styles.videoDate}><b>Release Date : </b> {video.issued}</span>
-                <p className={styles.descText}><b>Description : </b> {video.description != undefined ? video.description.substring(0, 560) : ""} ...</p>
+                <p className={styles.descText}><b>Description : </b> {video.description != undefined ? video.description.substring(0, 1500) : ""} ...</p>
             </summary>
 
             <p className={styles.descText}><b>Description : </b> {video.description}</p>
