@@ -13,7 +13,7 @@ services:
       test: curl -f http://localhost:5984/_up || exit 1
       start_period: 10s
       start_interval: 2s
-      
+
   static_hosting:
     image: nginx
     volumes:
@@ -24,3 +24,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+volumes:
+  couchdb_data:
