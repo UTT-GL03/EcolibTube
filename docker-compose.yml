@@ -7,6 +7,8 @@ services:
     environment:
       - COUCHDB_USER
       - COUCHDB_PASSWORD
+    volumes:
+      - couchdb_data:/opt/couchdb/data
     healthcheck:
       test: curl -f http://localhost:5984/_up || exit 1
       start_period: 10s
