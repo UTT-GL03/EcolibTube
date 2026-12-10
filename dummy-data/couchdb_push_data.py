@@ -8,7 +8,7 @@ file_path = "data_sample.json"
 
 try:
     # 1. Lecture du fichier JSON
-    with open(file_path, "r", encoding='utf-16') as f:
+    with open(file_path, "r", encoding='utf-8') as f:
         payload = json.load(f)
 
     # 2. Envoi de la requête POST à CouchDB

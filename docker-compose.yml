@@ -25,5 +25,17 @@ services:
       db:
         condition: service_healthy
 
+  index:
+    image: curlimages/curl
+    entrypoint: ["/bin/sh","-c"]
+    volumes:
+      - ./app/by_creator.json:/by_creator.json
+    command:
+      - |
+        curl -X POST http://localhost:5984/_index -H "Content-Type: application/json" -d @/by_creator.json -u '${COUCHDB_USER}:${COUCHDB_PASSWORD}'
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   couchdb_data:

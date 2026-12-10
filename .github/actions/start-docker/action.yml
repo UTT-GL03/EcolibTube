@@ -35,8 +35,7 @@ runs:
 
     - name: Generate sample data
       run: |
-        npx --yes dummy-json dummy-data/video_sample.hbs > app/public/dummy-data/videos.json
-        npx --yes dummy-json dummy-data/comment_sample.hbs > app/public/dummy-data/comments.json
+        npx --yes dummy-json dummy-data/data_sample.hbs > app/public/dummy-data/data_sample.json
       shell: bash
     - name: Upload samples
       run: |

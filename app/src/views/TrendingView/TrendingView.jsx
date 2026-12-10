@@ -8,7 +8,7 @@ import VideoCard from '@/components/VideoCard';
 
 function TrendingView() {
     // FIELDS
-    const VIDEO_LOADED_PER_PAGE = 8;
+    const VIDEOS_LOADED_PER_PAGE = 8;
     const [videos, setVideos] = useState([]);
     const [videoBookmark, setVideoBookmark] = useState("");
 
@@ -17,10 +17,10 @@ function TrendingView() {
     function addVideoPage() {
         if (videoBookmark === "END") return;
 
-        videoService.getAllPagination(videoBookmark, VIDEO_LOADED_PER_PAGE).then(page => {
+        videoService.getAllPagination(videoBookmark, VIDEOS_LOADED_PER_PAGE).then(page => {
             setVideos(prev => [...prev, ...page.videos]);
 
-            if (page.videos.length < VIDEO_LOADED_PER_PAGE || videoBookmark === page.bookmark) {
+            if (page.videos.length < VIDEOS_LOADED_PER_PAGE || videoBookmark === page.bookmark) {
                 setVideoBookmark("END");
             } else {
                 setVideoBookmark(page.bookmark);
@@ -31,7 +31,7 @@ function TrendingView() {
 
     // HOOKS
     useEffect(() => {
-        videoService.getAllPagination(videoBookmark, VIDEO_LOADED_PER_PAGE).then(page => {
+        videoService.getAllPagination(videoBookmark, VIDEOS_LOADED_PER_PAGE).then(page => {
             setVideoBookmark(page.bookmark);
             setVideos(page.videos);
         });

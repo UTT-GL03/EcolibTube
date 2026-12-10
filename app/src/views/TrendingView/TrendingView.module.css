@@ -16,8 +16,7 @@
 
 .loadMoreBtn {
     cursor: pointer;
-    margin-top: 5vh;
-    margin-bottom: 3vh;
+    margin-top: 5vh 100%;
     padding: 2vh 4vw;
 
     background-color: var(--text-color);

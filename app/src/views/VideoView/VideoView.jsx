@@ -3,6 +3,7 @@ import styles from './VideoView.module.css';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
+import { commentService, videoService } from '@/services';
 import { getRandomVideoURL } from '@/services/mediaService';
 import VideoDescritpion from '@/components/VideoDescription';
 import CommentCard from '@/components/CommentCard';
@@ -11,32 +12,64 @@ import CommentCard from '@/components/CommentCard';
 function VideoView() {
     // FIELDS
     const { id } = useParams();
+    const [video, setVideo] = useState({});
 
-    const [videoData, setVideoData] = useState({});
-    const [commentsData, setCommentsData] = useState([]);
+    const COMMENTS_LOADED_PER_PAGE = 4;
+    const [comments, setComments] = useState([]);
+    const [commentBookmark, setCommentBookmark] = useState("");
 
+
+    // FUNCTIONS
+    function addCommentPage() {
+        if (commentBookmark === "END") return;
+
+        commentService.getAllPagination(id, commentBookmark, COMMENTS_LOADED_PER_PAGE).then(page => {
+            setComments(prev => [...prev, ...page.comments]);
+
+            if (page.comments.length < COMMENTS_LOADED_PER_PAGE || commentBookmark === page.bookmark) {
+                setCommentBookmark("END");
+            } else {
+                setCommentBookmark(page.bookmark);
+            }
+        });
+    }
+
+
+    // HOOKS
     useEffect(() => {
-        fetch('/dummy-data/videos.json')
-            .then(data => data.json())
-            .then(data => setVideoData(data.video.filter((currentVideo => currentVideo.id === id))[0]));
+        videoService.getById(id).then(videoFetched => {
+            setVideo(videoFetched);
 
-        fetch('/dummy-data/comments.json')
-            .then(data => data.json())
-            .then(data => setCommentsData(data.comment));
+            commentService.getAllPagination(id, commentBookmark, COMMENTS_LOADED_PER_PAGE).then(page => {
+                if (page.comments.length < COMMENTS_LOADED_PER_PAGE) {
+                    setCommentBookmark("END");
+                } else {
+                    setComments(page.comments);
+                    setCommentBookmark(page.bookmark);
+                }
+            });
+        });
     }, []);
+
 
     // RENDER
     return <main className={styles.viewContainer}>
         <video className={styles.videoPlayer} controls><source src={getRandomVideoURL()} type='video/mp4'></source></video>
 
-        <VideoDescritpion video={videoData} />
+        <VideoDescritpion video={video} />
 
-        <h2 className={styles.commentsTitle}>Video Comments</h2>
+        <h2 className={styles.commentsTitle}>
+            {comments.length > 0 ? ("Video Comments") : ("No comment posted on this video")}
+        </h2>
 
         <ul className={styles.commentsList}>
-            {commentsData.map(comment => (
+            {comments.map(comment => (
                 <CommentCard key={comment.id} comment={comment}/>
             ))}
+
+            {commentBookmark !== "END" && (
+                <button className={styles.loadMoreBtn} onClick={addCommentPage}>Load More Comments</button>
+            )}
         </ul>
     </main>
 }

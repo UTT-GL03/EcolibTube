@@ -27,3 +27,14 @@
     flex-direction: column;
     gap: 2vh;
 }
+
+.loadMoreBtn {
+    cursor: pointer;
+    margin-top: 5vh 100%;
+    padding: 2vh 4vw;
+
+    background-color: var(--text-color);
+    border: none;
+    border-radius: 2vw;
+    font-weight: bold;
+}
