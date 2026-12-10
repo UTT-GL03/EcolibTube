@@ -1,7 +1,9 @@
 import styles from './VideoCard.module.css';
 
+import { memo, useEffect, useState } from 'react';
 import { useNavigate } from "react-router-dom";
 
+import { accountService } from '@/services';
 import { getRandomVideoScreenshot, getRandomCreatorPP } from '@/services/mediaService';
 
 
@@ -15,6 +17,8 @@ import { getRandomVideoScreenshot, getRandomCreatorPP } from '@/services/mediaSe
 function VideoCard({video}) {
     // FIELDS
     const navigate = useNavigate();
+    const [videoCreatorPseudo, setVideoCreatorPseudo] = useState();
+
 
     // FUNCTIONS
     function formatViews(views) {
@@ -27,9 +31,15 @@ function VideoCard({video}) {
         return views;
     }
 
-    const goToVideo = () => {
+    function goToVideo() {
         navigate(`/video/${video.id}`);
     }
+
+
+    // HOOKS
+    useEffect(() => {
+        accountService.getById(video.creator).then(account => setVideoCreatorPseudo(account.pseudo));
+    }, []);
 
 
     // RENDER
@@ -41,11 +51,11 @@ function VideoCard({video}) {
 
             <div className={styles.videoInfoDesc}>
                 <h4 className={styles.videoTitle}>{video.title}</h4>
-                <span className={styles.creatorName}>{video.creator}</span>
+                <span className={styles.creatorName}>{videoCreatorPseudo}</span>
                 <span className={styles.videoViews}>&#x1F441; {formatViews(video.views)}</span>
             </div>
         </figcaption>
     </figure>
 }
 
-export default VideoCard;
+export default memo(VideoCard);

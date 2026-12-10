@@ -9,13 +9,12 @@ export default class Account {
 
     // CONSTRUCTOR
     constructor({ _id, _rev, pseudo, register_date } = {}) {
-    this.#id = _id || `account:${Account.generateGuid()}`;
-    this.#rev = _rev || undefined;
-    this.#type = 'account';
+        this.#id = _id || `account:${crypto.randomUUID()}`;
+        this.#rev = _rev || undefined;
+        this.#type = 'account';
 
-    // Passe par le setter pour appliquer la validation dès la création
-    this.pseudo = pseudo;
-    this.#registerDate = register_date || new Date().toISOString();
+        this.pseudo = pseudo;
+        this.#registerDate = register_date || new Date().toISOString();
     }
 
 
@@ -77,18 +76,6 @@ export default class Account {
 
 
     // STATIC METHODS
-    static generateGuid() {
-        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-            return crypto.randomUUID();
-        }
-
-        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-            const r = (Math.random() * 16) | 0;
-            const v = c === 'x' ? r : (r & 0x3) | 0x8;
-            return v.toString(16);
-        });
-    }
-
     static fromCouchDB(couchDoc) {
         if (!couchDoc || couchDoc.type !== 'account') {
             throw new Error('Invalid document matches with Account model.');

@@ -2,23 +2,51 @@ import styles from './TrendingView.module.css';
 
 import { useEffect, useState } from 'react';
 
+import { videoService } from '@/services';
 import VideoCard from '@/components/VideoCard';
 
 
 function TrendingView() {
-    const [videosData, setVideosData] = useState([]);
+    // FIELDS
+    const VIDEO_LOADED_PER_PAGE = 8;
+    const [videos, setVideos] = useState([]);
+    const [videoBookmark, setVideoBookmark] = useState("");
 
+
+    // FUNCTIONS
+    function addVideoPage() {
+        if (videoBookmark === "END") return;
+
+        videoService.getAllPagination(videoBookmark, VIDEO_LOADED_PER_PAGE).then(page => {
+            setVideos(prev => [...prev, ...page.videos]);
+
+            if (page.videos.length < VIDEO_LOADED_PER_PAGE || videoBookmark === page.bookmark) {
+                setVideoBookmark("END");
+            } else {
+                setVideoBookmark(page.bookmark);
+            }
+        });
+    }
+
+
+    // HOOKS
     useEffect(() => {
-        fetch('/dummy-data/videos.json')
-            .then(data => data.json())
-            .then(data => setVideosData(data.video));
+        videoService.getAllPagination(videoBookmark, VIDEO_LOADED_PER_PAGE).then(page => {
+            setVideoBookmark(page.bookmark);
+            setVideos(page.videos);
+        });
     }, []);
+
 
     // RENDER
     return <main className={styles.viewContainer}>
-        {videosData.map(video => (
+        {videos.map(video => (
             <VideoCard key={video.id} video={video}/>
         ))}
+
+        {videoBookmark !== "END" && (
+            <button className={styles.loadMoreBtn} onClick={addVideoPage}>Load More Videos</button>
+        )}
     </main>
 }
 

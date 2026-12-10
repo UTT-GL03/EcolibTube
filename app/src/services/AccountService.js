@@ -9,8 +9,8 @@ class AccountService {
 
     // CONSTRUCTOR
     constructor(url, port, user, password) {
-        this.dbUrl = `${url}:${port}/ecolibtube`;
-        this.auth = {
+        this.#dbUrl = `${url}:${port}/ecolibtube`;
+        this.#auth = {
             username: user,
             password: password
         };
@@ -21,11 +21,11 @@ class AccountService {
     #buildHeaders() {
         const headers = {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
+            Accept: 'application/json'
         };
 
-        if (this.auth?.username && this.auth?.password) {
-            const credentials = btoa(`${this.auth.username}:${this.auth.password}`);
+        if (this.#auth?.username && this.#auth?.password) {
+            const credentials = btoa(`${this.#auth.username}:${this.#auth.password}`);
             headers.Authorization = `Basic ${credentials}`;
         }
 
@@ -41,10 +41,10 @@ class AccountService {
      * 
      * @returns {Promise<Account|null>} null if no account associated with given id
      */
-    async getById(id) {
+    getById(id) {
         const encodedId = encodeURIComponent(id);
         
-        fetch(`${this.dbUrl}/${encodedId}`, {
+        return fetch(`${this.#dbUrl}/${encodedId}`, {
             method: 'GET',
             headers: this.#buildHeaders()
 
@@ -57,7 +57,10 @@ class AccountService {
                 throw new Error(`CouchDB error : (${response.status}), to get account : ${id}`);
             }
 
-            return Account.fromCouchDB(response.json());
+            return response.json();
+        }).then(data => {
+            if (!data) return null;
+            return Account.fromCouchDB(data);
         });
     }
 
@@ -69,8 +72,8 @@ class AccountService {
      * 
      * @returns {Promise<Account|null>} null if no account associated with given pseudo
      */
-    async getByCreator(pseudo) {
-        fetch(`${this.dbUrl}/_find`, {
+    getByCreator(pseudo) {
+        return fetch(`${this.#dbUrl}/_find`, {
             method: 'POST',
             headers: this.#buildHeaders(),
             body: JSON.stringify({
@@ -86,13 +89,14 @@ class AccountService {
                 throw new Error(`CouchDB error : (${response.status}), to get account : ${pseudo}`);
             }
 
-            return response.json().then(data => {
-                if (!data.docs || data.docs.length === 0) {
-                    return null;
-                }
+            return response.json();
 
-                return Account.fromCouchDB(data.docs[0]);
-            });
+        }).then(data => {
+            if (!data.docs || data.docs.length === 0) {
+                return null;
+            }
+
+            return Account.fromCouchDB(data.docs[0]);
         });
     }
 
@@ -102,27 +106,51 @@ class AccountService {
      * 
      * @returns {Promise<Account[]>}
      */
-    async getAll() {
-        const params = new URLSearchParams({
-            include_docs: 'true',
-            startkey: JSON.stringify('account:'),
-            endkey: JSON.stringify('account:\ufff0'),
-        });
-
-        fetch(`${this.dbUrl}/_all_docs?${params}`, {
-            method: 'GET',
-            headers: this.#buildHeaders()
+    getAll() {
+         return fetch(`${this.#dbUrl}/_find`, {
+            method: 'POST',
+            headers: this.#buildHeaders(),
+            body: JSON.stringify({selector: { type: { "$eq": "account" } }})
 
         }).then(response => {
             if (!response.ok) {
                 throw new Error(`CouchDB error : (${response.status}), to get all accounts`);
             }
 
-            return response.json().then(data => {
-                data.rows
-                  .filter(row => row.doc && row.doc.type === 'account')
-                  .map(row => Account.fromCouchDB(row.doc));
-            });
+            return response.json();
+        }).then(data => data.docs.map(row => Account.fromCouchDB(row.doc)));
+    }
+
+
+    /**
+     * get all existing accounts with pagination design pattern
+     * 
+     * @param {string} bookmark - the token to identify which current page we are
+     * @param {int} limit - the number of elements per page
+     * 
+     * @returns {Promise<Account[]>}
+     */
+    getAllPagination(bookmark = "", limit = 10) {
+        return fetch(`${this.#dbUrl}/_find`, {
+            method: 'POST',
+            headers: this.#buildHeaders(),
+            body: JSON.stringify({
+                selector: { type: { "$eq": "account" } },
+                bookmark: bookmark,
+                limit: limit
+            })
+
+        }).then(response => {
+            if (!response.ok) {
+                throw new Error(`CouchDB error : (${response.status}), to get all accounts`);
+            }
+            return response.json();
+
+        }).then(data => {
+            return {
+                bookmark: data.bookmark,
+                accounts: data.docs.map(row => Account.fromCouchDB(row))
+            };
         });
     }
 
@@ -134,14 +162,14 @@ class AccountService {
      * 
      * @returns {Promise<Account>} - the account instance updated (with correct rev)
      */
-    async save(account) {
+    save(account) {
         if (!(account instanceof Account)) {
             throw new Error('The parameter must be an instance of Account model');
         }
 
         const encodedId = encodeURIComponent(account.id);
 
-        fetch(`${this.dbUrl}/${encodedId}`, {
+        return fetch(`${this.#dbUrl}/${encodedId}`, {
             method: 'PUT',
             headers: this.#buildHeaders(),
             body: JSON.stringify(account.toJSON())
@@ -164,14 +192,14 @@ class AccountService {
      * 
      * @returns {Promise<boolean>}
      */
-    async delete(account) {
+    delete(account) {
         if (!(account instanceof Account) || !account.rev) {
             throw new Error('An Account model instance with a valid _rev is required.');
         }
 
         const encodedId = encodeURIComponent(account.id);
 
-        fetch(`${this.dbUrl}/${encodedId}?rev=${encodeURIComponent(account.rev)}`, {
+        return fetch(`${this.#dbUrl}/${encodedId}?rev=${encodeURIComponent(account.rev)}`, {
             method: 'DELETE',
             headers: this.#buildHeaders()
 
@@ -188,8 +216,8 @@ class AccountService {
 
 // Export default instance
 export const accountService = new AccountService(
-    import.meta.env.DB_URL,
-    import.meta.env.DB_PORT,
-    import.meta.env.DB_USERNAME,
-    import.meta.env.DB_USER_PASSWORD
+    import.meta.env.VITE_DB_URL,
+    import.meta.env.VITE_DB_PORT,
+    import.meta.env.VITE_DB_USER,
+    import.meta.env.VITE_DB_PASSWORD,
 );
