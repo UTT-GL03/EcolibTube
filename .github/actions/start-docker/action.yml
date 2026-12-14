@@ -37,8 +37,16 @@ runs:
       run: |
         npx --yes dummy-json dummy-data/data_sample.hbs > app/public/dummy-data/data_sample.json
       shell: bash
+    
+    - name: execute python data id validator
+      run: |
+        python app/public/dummy-data/update_valid_id.py
+
+    - name: execute python index creator
+      run: |
+        python app/public/dummy-data/couchdb_index.py
+
     - name: Upload samples
       run: |
-        curl -X POST http://localhost:5984/ecolibtube/_bulk_docs -H "Content-Type: application/json" -d @app/public/dummy-data/videos.json
-        curl -X POST http://localhost:5984/ecolibtube/_bulk_docs -H "Content-Type: application/json" -d @app/public/dummy-data/comments.json
+        curl -X POST http://localhost:5984/ecolibtube/_bulk_docs -H "Content-Type: application/json" -d @app/public/dummy-data/data_sample.json
       shell: bash

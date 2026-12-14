@@ -3,7 +3,8 @@ import styles from './VideoDescription.module.css';
 import { getRandomCreatorPP } from '@/services/mediaService';
 
 
-function VideoDescription({video}) {
+function VideoDescription({video, creator}) {
+    // FUNCTIONS
     function formatViews(views) {
         if (views >= 1000000) {
             return (views / 1000000).toFixed(2) + 'M';
@@ -21,7 +22,9 @@ function VideoDescription({video}) {
 
         <figure className={styles.videoCreatorContainer}>
             <img className={styles.videoCreator} src={getRandomCreatorPP()} alt="Creator photo profil"/>
-            <figcaption className={styles.videoCreatorText}>{video.creator}</figcaption>
+            <figcaption className={styles.videoCreatorText}>
+                {creator.pseudo}
+            </figcaption>
         </figure>
 
         <div className={styles.likesBtnContainer}>

@@ -3,7 +3,7 @@ import styles from './VideoView.module.css';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
-import { commentService, videoService } from '@/services';
+import { accountService, commentService, videoService } from '@/services';
 import { getRandomVideoURL } from '@/services/mediaService';
 import VideoDescritpion from '@/components/VideoDescription';
 import CommentCard from '@/components/CommentCard';
@@ -13,6 +13,7 @@ function VideoView() {
     // FIELDS
     const { id } = useParams();
     const [video, setVideo] = useState({});
+    const [videoCreator, setVideoCreator] = useState({});
 
     const COMMENTS_LOADED_PER_PAGE = 4;
     const [comments, setComments] = useState([]);
@@ -40,6 +41,8 @@ function VideoView() {
         videoService.getById(id).then(videoFetched => {
             setVideo(videoFetched);
 
+            accountService.getById(videoFetched.creator).then(account => setVideoCreator(account));
+
             commentService.getAllPagination(id, commentBookmark, COMMENTS_LOADED_PER_PAGE).then(page => {
                 if (page.comments.length < COMMENTS_LOADED_PER_PAGE) {
                     setCommentBookmark("END");
@@ -56,7 +59,7 @@ function VideoView() {
     return <main className={styles.viewContainer}>
         <video className={styles.videoPlayer} controls><source src={getRandomVideoURL()} type='video/mp4'></source></video>
 
-        <VideoDescritpion video={video} />
+        <VideoDescritpion video={video} creator={videoCreator} />
 
         <h2 className={styles.commentsTitle}>
             {comments.length > 0 ? ("Video Comments") : ("No comment posted on this video")}
