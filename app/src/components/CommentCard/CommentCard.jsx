@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import styles from './CommentCard.module.css';
 
 import { getRandomCreatorPP } from '@/services/mediaService';
@@ -40,4 +40,4 @@ function CommentCard({comment}) {
 }
 
 
-export default CommentCard;
+export default memo(CommentCard);
