@@ -1,10 +1,11 @@
+import os
 import json
 import random as rd
 
 FILE_TO_OPEN="data_sample.json"
 FILE_TO_WRITE="data_sample.json"
 
-with open(FILE_TO_OPEN, "r", encoding="utf-16") as file:
+with open(os.path.join(os.getcwd(), FILE_TO_OPEN), "r", encoding="utf-16") as file:
     data = json.load(file)
     
     accounts = [account for account in data["docs"] if account["_id"].startswith("account:")]

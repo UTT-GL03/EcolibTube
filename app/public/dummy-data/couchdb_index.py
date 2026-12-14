@@ -1,3 +1,4 @@
+import os
 import json
 import requests
 
@@ -8,7 +9,7 @@ file_path = "app/by_creator.json"
 
 try:
     # 1. Lecture du fichier JSON
-    with open(file_path, "r", encoding='utf-8') as f:
+    with open(os.path.join(os.getcwd(), file_path), "r", encoding='utf-8') as f:
         payload = json.load(f)
 
     # 2. Envoi de la requête POST à CouchDB
