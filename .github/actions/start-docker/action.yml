@@ -41,10 +41,12 @@ runs:
     - name: execute python data id validator
       run: |
         python app/public/dummy-data/update_valid_id.py
+      shell: bash
 
     - name: execute python index creator
       run: |
         python app/public/dummy-data/couchdb_index.py
+      shell: bash
 
     - name: Upload samples
       run: |
