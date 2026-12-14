@@ -37,4 +37,10 @@
     border: none;
     border-radius: 2vw;
     font-weight: bold;
+
+    transition: transform .5s ease;
+}
+
+.loadMoreBtn:hover {
+    transform: scale(1.1);
 }

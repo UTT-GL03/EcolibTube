@@ -5,7 +5,10 @@
       "_id": "account:{{guid}}",
       "type": "account",
       "pseudo": "{{firstName}} {{lastName}}",
-      "register_date": "{{date '2006' '2027' 'YYYY-MM-DD hh:mm'}}"
+      "register_date": "{{date '2006' '2027' 'YYYY-MM-DD hh:mm'}}",
+      "followed_creators": [
+        {{#repeat min=2 max=8}}"account:{{guid}}"{{/repeat}}
+      ]
     }
     {{/repeat}},
 

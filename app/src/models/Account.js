@@ -5,16 +5,19 @@ export default class Account {
     #type;
     #pseudo;
     #registerDate;
+    #followedCreators;
+    static GLOBAL_ACCOUNT_ID = "account:2714ca46-b347-44ff-9719-a0b13efa7368";
 
 
     // CONSTRUCTOR
-    constructor({ _id, _rev, pseudo, register_date } = {}) {
+    constructor({ _id, _rev, pseudo, register_date, followed_creators } = {}) {
         this.#id = _id || `account:${crypto.randomUUID()}`;
         this.#rev = _rev || undefined;
         this.#type = 'account';
 
         this.pseudo = pseudo;
         this.#registerDate = register_date || new Date().toISOString();
+        this.#followedCreators = followed_creators;
     }
 
 
@@ -39,6 +42,10 @@ export default class Account {
         return this.#registerDate;
     }
 
+    get followedCreators() {
+        return [...this.#followedCreators]; 
+    }
+
 
     // SETTERS
     set pseudo(value) {
@@ -59,12 +66,17 @@ export default class Account {
 
 
     // PUBLIC METHODS
+    subscribeNewCreator(newCreator) {
+        return this.#followedCreators.push(newCreator);
+    }
+
     toJSON() {
         const doc = {
             _id: this.#id,
             type: this.#type,
             pseudo: this.#pseudo,
             register_date: this.#registerDate,
+            followed_creators: this.#followedCreators
         };
 
         if (this.#rev) {

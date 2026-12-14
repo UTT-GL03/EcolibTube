@@ -12,6 +12,9 @@ with open(FILE_TO_OPEN, "r", encoding="utf-16") as file:
     comments = [comment for comment in data["docs"] if comment["_id"].startswith("comment:")]
     likes = [like for like in  data["docs"] if like["_id"].startswith("like:")]
 
+    for a in accounts:
+        for i in range(len(a["followed_creators"])):
+            a["followed_creators"][i] = rd.choice(accounts)["_id"]
     for v in videos:
         v["creator"] = rd.choice(accounts)["_id"]
     for c in comments:

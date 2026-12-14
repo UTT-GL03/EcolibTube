@@ -1,6 +1,8 @@
+import { accountService } from '@/services';
 import styles from './VideoDescription.module.css';
 
 import { getRandomCreatorPP } from '@/services/mediaService';
+import { Account } from '@/models';
 
 
 function VideoDescription({video, creator}) {
@@ -15,6 +17,13 @@ function VideoDescription({video, creator}) {
         return views;
     }
 
+    function subscribeToCreator() {
+        accountService.getById(Account.GLOBAL_ACCOUNT_ID).then(global_account => {
+            global_account.subscribeNewCreator(creator.id);
+            accountService.save(global_account);
+        });
+    }
+
 
     // RENDER
     return <div className={styles.descContainer}>
@@ -24,6 +33,7 @@ function VideoDescription({video, creator}) {
             <img className={styles.videoCreator} src={getRandomCreatorPP()} alt="Creator photo profil"/>
             <figcaption className={styles.videoCreatorText}>
                 {creator.pseudo}
+                <button className={styles.subscribeBtn} onClick={subscribeToCreator}>Subscribe</button>
             </figcaption>
         </figure>
 

@@ -13,6 +13,9 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), FILE_TO_OPEN)
     comments = [comment for comment in data["docs"] if comment["_id"].startswith("comment:")]
     likes = [like for like in  data["docs"] if like["_id"].startswith("like:")]
 
+    for a in accounts:
+        for i in range(len(a["followed_creators"])):
+            a["followed_creators"][i] = rd.choice(accounts)["_id"]
     for v in videos:
         v["creator"] = rd.choice(accounts)["_id"]
     for c in comments:

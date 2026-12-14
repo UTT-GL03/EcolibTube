@@ -24,6 +24,29 @@
     border-radius: 50%;
 }
 
+.videoCreatorText {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1vh;
+}
+
+.subscribeBtn {
+    cursor: pointer;
+    padding: 1vh 2vw;
+
+    background-color: var(--text-color);
+    border: none;
+    border-radius: 2vw;
+    font-weight: bold;
+
+    transition: transform .5s ease;
+}
+
+.subscribeBtn:hover {
+    transform: scale(1.1);
+}
+
 .likesBtnContainer {
     display: flex;
     gap: 1vw;

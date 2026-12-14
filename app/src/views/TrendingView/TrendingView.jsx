@@ -2,8 +2,9 @@ import styles from './TrendingView.module.css';
 
 import { useEffect, useState } from 'react';
 
-import { videoService } from '@/services';
+import { accountService, videoService } from '@/services';
 import VideoCard from '@/components/VideoCard';
+import { Account } from '@/models';
 
 
 function TrendingView() {
@@ -31,6 +32,10 @@ function TrendingView() {
 
     // HOOKS
     useEffect(() => {
+        accountService.getById(Account.GLOBAL_ACCOUNT_ID).then(account => {
+            console.log(account.followedCreators);
+        });
+
         videoService.getAllPagination(videoBookmark, VIDEOS_LOADED_PER_PAGE).then(page => {
             setVideoBookmark(page.bookmark);
             setVideos(page.videos);
